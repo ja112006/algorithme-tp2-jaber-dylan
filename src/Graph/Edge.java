@@ -29,5 +29,14 @@ public class Edge implements Comparable<Edge> {
 	public int getDest() {
 		return this.dest;
 	}
+
+	public double getWeight() {
+		return this.weight;
+	}
+
+	@Override
+	public String toString() {
+		return "{" + source + "," + dest + "}";
+	}
 	
 }
