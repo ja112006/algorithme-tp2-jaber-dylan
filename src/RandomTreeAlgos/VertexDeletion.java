@@ -11,6 +11,11 @@ import java.util.Random;
  * restant, et on y ajoute e. (Itératif : v1, v2, ... sont supprimés l'un après
  * l'autre, le dernier sommet restant est la racine.)
  *
+ * Les sommets d'articulation sont calculés par un parcours en profondeur
+ * itératif (Tarjan) : u != racine DFS est d'articulation s'il a un fils w avec
+ * low[w] >= disc[u] ; la racine l'est si elle a au moins 2 fils. Un graphe connexe
+ * d'au moins 2 sommets a toujours au moins deux sommets non articulation.
+ * Coût : O(n (n+m)).
  */
 public class VertexDeletion extends AbstractTreeGenerator {
     public VertexDeletion() {
