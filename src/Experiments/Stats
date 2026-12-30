@@ -1,0 +1,57 @@
+package Experiments;
+
+import Graph.RootedTree;
+
+/**
+ * Accumule, sur plusieurs arbres, les indices calculés par RootedTree
+ * (moyenne et écart-type) ainsi que le temps de génération.
+ */
+public class Stats {
+    private int n;                 // nombre d'arbres
+    private int order;
+    private final double[] sum = new double[6];
+    private final double[] sumSq = new double[6];
+    private long generationNanos;
+
+    public static final String[] NAMES = {
+            "diamètre", "excentricité moy.", "indice de Wiener",
+            "feuilles (%)", "degré 2 (%)", "degré 3 (%)"};
+
+    public void addTime(long nanos) {
+        generationNanos += nanos;
+    }
+
+    public void update(RootedTree t, int order) {
+        this.order = order;
+        int[] deg = t.getDegreeDistribution(3);
+        double[] v = {
+                t.getDiameter(),
+                t.getAverageEccentricity(),
+                t.getWienerIndex(),
+                100.0 * (deg.length > 1 ? deg[1] : 0) / order,
+                100.0 * (deg.length > 2 ? deg[2] : 0) / order,
+                100.0 * (deg.length > 3 ? deg[3] : 0) / order};
+        for (int i = 0; i < v.length; i++) {
+            sum[i] += v[i];
+            sumSq[i] += v[i] * v[i];
+        }
+        n++;
+    }
+
+    public int samples() { return n; }
+
+    public double mean(int i) { return sum[i] / n; }
+
+    public double stdDev(int i) {
+        if (n < 2) return 0;
+        double var = (sumSq[i] - sum[i] * sum[i] / n) / (n - 1);
+        return Math.sqrt(Math.max(0, var));
+    }
+
+    /** Temps moyen de génération d'un arbre, en millisecondes. */
+    public double millisPerTree() {
+        return generationNanos / 1e6 / Math.max(1, n);
+    }
+
+    public int order() { return order; }
+}
